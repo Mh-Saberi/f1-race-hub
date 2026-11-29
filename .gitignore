@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# Django
+media/
+staticfiles/
+db.sqlite3
+
+# Node (برای Tailwind بعداً)
+node_modules/
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
