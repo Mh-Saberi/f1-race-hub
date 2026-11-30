@@ -18,3 +18,5 @@ node_modules/
 .vscode/
 .idea/
 Thumbs.db
+
+static/css/app.css
