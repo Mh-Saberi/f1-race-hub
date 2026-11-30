@@ -1,0 +1,7 @@
+<a href="{{ url|default:'#' }}" class="card group block" style="--accent: {{ accent|default:'#e10600' }}">
+  <div class="card-accent"></div>
+  <div class="p-5">
+    <h3 class="font-display text-xl font-bold transition-colors group-hover:text-[var(--accent)]">{{ title }}</h3>
+    {% if subtitle %}<p class="mt-1 text-sm text-muted">{{ subtitle }}</p>{% endif %}
+  </div>
+</a>
