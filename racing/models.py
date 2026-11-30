@@ -119,6 +119,15 @@ class RaceSession(models.Model):
 
 
 class RaceResult(models.Model):
+    class ResultStatus(models.TextChoices):
+        FINISHED = "finished", "Finished"
+        LAPPED = "lapped", "Lapped"
+        RETIRED = "retired", "Retired"
+        DISQUALIFIED = "disqualified", "Disqualified"
+        DID_NOT_START = "dns", "Did not start"
+    
+    status = models.CharField(max_length=20, choices=ResultStatus.choices, blank=True)
+    
     race = models.ForeignKey(Race, on_delete=models.CASCADE, related_name="results")
     driver = models.ForeignKey(Driver, on_delete=models.PROTECT, related_name="results")
     team = models.ForeignKey(Team, null=True, blank=True, on_delete=models.SET_NULL, related_name="results")

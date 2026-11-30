@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django import forms
+from django.db import models
 from .models import Team, Driver, Circuit, Race, RaceSession, RaceResult
 
 
@@ -34,6 +36,12 @@ class RaceResultInline(admin.TabularInline):
     model = RaceResult
     extra = 0
     autocomplete_fields = ("driver", "team")
+    fields = ("driver", "team", "grid", "position", "position_text", "points", "laps", "fastest_lap", "status")
+    formfield_overrides = {
+        models.PositiveSmallIntegerField: {"widget": forms.NumberInput(attrs={"style": "width: 4.5em;"})},
+        models.DecimalField: {"widget": forms.NumberInput(attrs={"style": "width: 5em;"})},
+        models.CharField: {"widget": forms.TextInput(attrs={"style": "width: 4em;"})},
+    }
 
 
 @admin.register(Race)
