@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Race calendar {{ season }} | F1 Race Hub{% endblock %}
+
+{% block content %}
+<div class="container-page py-10 sm:py-14">
+  <div id="race-panel" hx-boost="true" hx-target="#race-panel" hx-select="#race-panel" hx-swap="outerHTML show:none">
+
+    <header>
+      <h1 class="font-display text-4xl font-bold italic sm:text-6xl">Race calendar</h1>
+      {% if season %}
+        <p class="mt-2 text-muted">{{ season }} season, {{ races|length }} race{{ races|length|pluralize }}.</p>
+      {% endif %}
+    </header>
+
+    {% if seasons %}
+    <nav class="mt-6 flex gap-2 overflow-x-auto pb-1" aria-label="Season">
+      {% for s in seasons %}
+        <a class="pill" href="?season={{ s }}"{% if s == season %} aria-current="page"{% endif %}>{{ s }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% if next_race %}
+    <section class="mt-8 overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-surface-3 to-surface-2" aria-label="Next race">
+      <div class="grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-end">
+        <div>
+          <p class="text-sm text-muted">Next race, round {{ next_race.round }}</p>
+          <h2 class="mt-1 font-display text-3xl font-bold italic sm:text-5xl">{{ next_race.name }}</h2>
+          <p class="mt-2 text-muted">{{ next_race.circuit.name }}, {{ next_race.circuit.locality }}, {{ next_race.circuit.country }}</p>
+          <p class="mt-1 text-sm text-muted" id="next-local-time" data-start="{{ next_start_iso }}">{{ next_race.date|date:"j F Y" }}</p>
+        </div>
+        <div id="countdown" class="flex gap-6 font-display tabular-nums" data-start="{{ next_start_iso }}">
+          <div><span data-unit="d" class="block text-4xl font-bold sm:text-5xl">-</span><span class="text-sm text-muted">days</span></div>
+          <div><span data-unit="h" class="block text-4xl font-bold sm:text-5xl">-</span><span class="text-sm text-muted">hours</span></div>
+          <div><span data-unit="m" class="block text-4xl font-bold sm:text-5xl">-</span><span class="text-sm text-muted">minutes</span></div>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if races %}
+    <ol class="mt-8 space-y-1">
+      {% for race in races %}
+      <li class="cal-row cal-grid"{% if race == next_race %} data-next{% endif %}{% if race.winner and race.winner.team %} style="--stripe: {{ race.winner.team.color }}"{% endif %}>
+        <span class="pos-badge">{{ race.round }}</span>
+        <div class="min-w-0 py-3">
+          <p class="truncate font-display text-xl leading-tight font-bold">{{ race.name }}</p>
+          <p class="truncate text-sm text-muted">{{ race.circuit.name }}, {{ race.circuit.country }}</p>
+        </div>
+        <div class="hidden text-sm sm:block">
+          {% if race.winner %}
+            <p class="truncate font-medium">{{ race.winner.driver.last_name }}</p>
+            <p class="text-muted">Winner</p>
+          {% elif race == next_race %}
+            <p class="font-medium text-f1-red">Next race</p>
+          {% else %}
+            <p class="text-muted">Upcoming</p>
+          {% endif %}
+        </div>
+        <time class="text-right font-display leading-tight font-bold" datetime="{{ race.date|date:'Y-m-d' }}">
+          <span class="block text-2xl">{{ race.date|date:"j" }}</span>
+          <span class="block text-sm font-medium text-muted">{{ race.date|date:"M" }}</span>
+        </time>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <div class="mt-10 rounded-xl border border-dashed border-line p-10 text-center">
+      <p class="font-display text-2xl font-bold">No races yet</p>
+      <p class="mt-2 text-muted">The calendar appears here after the season schedule is loaded.</p>
+    </div>
+    {% endif %}
+
+    <script>
+      (function () {
+        var box = document.getElementById("countdown");
+        if (!box) return;
+        var start = new Date(box.dataset.start);
+        var local = document.getElementById("next-local-time");
+        if (local && !isNaN(start)) {
+          local.textContent = start.toLocaleString(undefined, {
+            weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"
+          });
+        }
+        function pad(n) { return String(n).padStart(2, "0"); }
+        var timer = setInterval(tick, 15000);
+        function tick() {
+          if (!box.isConnected) { clearInterval(timer); return; }
+          var s = Math.max(0, Math.floor((start - Date.now()) / 1000));
+          box.querySelector('[data-unit="d"]').textContent = Math.floor(s / 86400);
+          box.querySelector('[data-unit="h"]').textContent = pad(Math.floor((s % 86400) / 3600));
+          box.querySelector('[data-unit="m"]').textContent = pad(Math.floor((s % 3600) / 60));
+        }
+        tick();
+      })();
+    </script>
+
+  </div>
+</div>
+{% endblock %}

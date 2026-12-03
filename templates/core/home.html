@@ -1,33 +1,22 @@
-{% extends "base.html" %} {% block content %}
-<section
-  class="border-b border-line bg-gradient-to-b from-surface-2 to-surface"
->
+{% extends "base.html" %}
+
+{% block content %}
+<section class="border-b border-line bg-gradient-to-b from-surface-2 to-surface">
   <div class="container-page py-16 sm:py-24">
-    <p class="text-sm font-semibold tracking-widest text-f1-red uppercase">
-      Formula 1, made simple
-    </p>
-    <h1 class="mt-3 max-w-3xl font-display text-4xl font-bold sm:text-6xl">
-      Results, standings and learning in one place.
-    </h1>
-    <p class="mt-4 max-w-2xl text-muted">
-      Follow every race weekend, and if you are new to F1, learn what it all
-      means.
-    </p>
+    <p class="text-sm font-semibold tracking-widest text-f1-red uppercase">Formula 1, made simple</p>
+    <h1 class="mt-3 max-w-3xl font-display text-4xl font-bold sm:text-6xl">Results, standings and learning in one place.</h1>
+    <p class="mt-4 max-w-2xl text-muted">Follow every race weekend, and if you are new to F1, learn what it all means.</p>
     <div class="mt-8 flex flex-wrap gap-3">
-      <a class="btn btn-primary" href="#">Latest results</a>
-      <a class="btn btn-ghost" href="#">Learn F1</a>
+      <a class="btn btn-primary" href="{% url 'racing:race_list' %}">Race calendar</a>
+      <a class="btn btn-ghost" href="{% url 'racing:standings' %}">Standings</a>
     </div>
   </div>
 </section>
 
 {% if latest_race %}
 <section class="container-page py-12">
-  <h2 class="font-display text-2xl font-bold">
-    {{ latest_race.name }} {{ latest_race.season }}
-  </h2>
-  <p class="mt-1 text-sm text-muted">
-    {{ latest_race.circuit.name }} · {{ latest_race.date }}
-  </p>
+  <h2 class="font-display text-2xl font-bold">{{ latest_race.name }} {{ latest_race.season }}</h2>
+  <p class="mt-1 text-sm text-muted">{{ latest_race.circuit.name }}, {{ latest_race.date }}</p>
   <div class="mt-4 overflow-x-auto rounded-xl border border-line bg-surface-2">
     <table class="table-base">
       <thead>
@@ -44,11 +33,7 @@
           <td>{{ r.position }}</td>
           <td class="font-medium">{{ r.driver.full_name }}</td>
           <td>
-            <span
-              class="mr-2 inline-block h-3 w-1 rounded-sm"
-              style="background: {{ r.team.color }}"
-            ></span
-            >{{ r.team.name }}
+            <span class="mr-2 inline-block h-3 w-1 rounded-sm" style="background: {{ r.team.color }}"></span>{{ r.team.name }}
           </td>
           <td>{{ r.points }}</td>
         </tr>
@@ -62,8 +47,9 @@
 <section class="container-page pb-12">
   <h2 class="font-display text-2xl font-bold">Teams</h2>
   <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {% for team in teams %} {% include "partials/_card.html" with
-    title=team.name subtitle=team.nationality accent=team.color %} {% endfor %}
+    {% for team in teams %}
+      {% include "partials/_card.html" with title=team.name subtitle=team.nationality accent=team.color %}
+    {% endfor %}
   </div>
 </section>
 {% endblock %}
