@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-
+{% block glow %}{% if rows %}{{ rows.0.color }}{% else %}#ff3b30{% endif %}{% endblock %}
 {% block title %}{% if kind == "drivers" %}Driver{% else %}Constructor{% endif %} standings {{ season }} | F1 Race Hub{% endblock %}
 
 {% block content %}
-<div class="container-page py-10 sm:py-14">
+<div class="container-page py-12 sm:py-20">
   <div id="standings-panel" hx-boost="true" hx-target="#standings-panel" hx-select="#standings-panel" hx-swap="outerHTML show:none">
 
     <header class="flex flex-wrap items-end justify-between gap-6">
       <div>
-        <h1 class="font-display text-4xl font-bold italic sm:text-6xl">
+        <h1 class="font-display text-4xl font-bold  sm:text-6xl">
           {% if kind == "drivers" %}Driver standings{% else %}Constructor standings{% endif %}
         </h1>
         {% if season %}
@@ -16,10 +16,7 @@
         {% endif %}
       </div>
       {% if seasons %}
-      <nav class="flex gap-1" aria-label="Standings type">
-        <a class="seg" href="?type=drivers&season={{ season }}"{% if kind == "drivers" %} aria-current="page"{% endif %}>Drivers</a>
-        <a class="seg" href="?type=constructors&season={{ season }}"{% if kind == "constructors" %} aria-current="page"{% endif %}>Constructors</a>
-      </nav>
+      <nav class="seg-group" aria-label="Standings type">
       {% endif %}
     </header>
 
@@ -42,7 +39,7 @@
         <span class="text-right">Points</span>
       </div>
 
-      <ol class="space-y-1">
+      <ol class="space-y-2">
         {% for row in rows %}
         <li class="tower-row tower-grid" style="--team: {{ row.color }}; --team-text: {{ row.text_color }}; --pct: {{ row.pct }}%; --i: {{ forloop.counter0 }}">
           <span class="pos-badge"{% if row.position <= 3 %} data-podium{% endif %}>{{ row.position }}</span>

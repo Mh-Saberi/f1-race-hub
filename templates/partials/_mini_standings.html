@@ -1,0 +1,14 @@
+<ol class="space-y-2">
+  {% for row in rows %}
+  <li class="tower-row mini-grid" style="--team: {{ row.color }}; --team-text: {{ row.text_color }}; --pct: {{ row.pct }}%; --i: {{ forloop.counter0 }}">
+    <span class="pos-badge"{% if row.position <= 3 %} data-podium{% endif %}>{{ row.position }}</span>
+    <div class="min-w-0 py-2">
+      <p class="truncate font-display text-lg leading-tight font-bold">
+        {% if row.prefix %}<span class="font-medium text-muted">{{ row.prefix }}</span> {% endif %}{{ row.title }}
+      </p>
+      {% if row.subtitle %}<p class="truncate text-sm text-muted">{{ row.subtitle }}</p>{% endif %}
+    </div>
+    <span class="text-right font-display text-xl font-bold tabular-nums">{{ row.total_points|floatformat:"-1" }}</span>
+  </li>
+  {% endfor %}
+</ol>

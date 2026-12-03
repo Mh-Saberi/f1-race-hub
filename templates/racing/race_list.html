@@ -3,11 +3,11 @@
 {% block title %}Race calendar {{ season }} | F1 Race Hub{% endblock %}
 
 {% block content %}
-<div class="container-page py-10 sm:py-14">
+<div class="container-page py-12 sm:py-20">
   <div id="race-panel" hx-boost="true" hx-target="#race-panel" hx-select="#race-panel" hx-swap="outerHTML show:none">
 
     <header>
-      <h1 class="font-display text-4xl font-bold italic sm:text-6xl">Race calendar</h1>
+      <h1 class="font-display text-4xl font-bold  sm:text-6xl">Race calendar</h1>
       {% if season %}
         <p class="mt-2 text-muted">{{ season }} season, {{ races|length }} race{{ races|length|pluralize }}.</p>
       {% endif %}
@@ -22,11 +22,12 @@
     {% endif %}
 
     {% if next_race %}
-    <section class="mt-8 overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-surface-3 to-surface-2" aria-label="Next race">
-      <div class="grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-end">
+    <section class="glass relative mt-8 overflow-hidden" aria-label="Next race">
+      <span class="pointer-events-none absolute -right-2 -bottom-12 font-display text-[13rem] leading-none font-bold text-white/5 select-none" aria-hidden="true">{{ next_race.round }}</span>
+      <div class="relative grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-end">
         <div>
           <p class="text-sm text-muted">Next race, round {{ next_race.round }}</p>
-          <h2 class="mt-1 font-display text-3xl font-bold italic sm:text-5xl">{{ next_race.name }}</h2>
+          <h2 class="mt-1 font-display text-3xl font-bold  sm:text-5xl">{{ next_race.name }}</h2>
           <p class="mt-2 text-muted">{{ next_race.circuit.name }}, {{ next_race.circuit.locality }}, {{ next_race.circuit.country }}</p>
           <p class="mt-1 text-sm text-muted" id="next-local-time" data-start="{{ next_start_iso }}">{{ next_race.date|date:"j F Y" }}</p>
         </div>
@@ -40,9 +41,9 @@
     {% endif %}
 
     {% if races %}
-    <ol class="mt-8 space-y-1">
+    <ol class="mt-8 space-y-2">
       {% for race in races %}
-      <li class="cal-row cal-grid relative hover:bg-surface-3"{% if race == next_race %} data-next{% endif %}{% if race.winner and race.winner.team %} style="--stripe: {{ race.winner.team.color }}"{% endif %}>
+      <li class="cal-row cal-grid relative"{% if race == next_race %} data-next{% endif %}{% if race.winner and race.winner.team %} style="--stripe: {{ race.winner.team.color }}"{% endif %}>
         <span class="pos-badge">{{ race.round }}</span>
         <div class="min-w-0 py-3">
           <p class="truncate font-display text-xl leading-tight font-bold">

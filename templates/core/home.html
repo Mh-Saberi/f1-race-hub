@@ -1,55 +1,167 @@
 {% extends "base.html" %}
 
+{% block glow %}{% if podium %}{{ podium.0.color }}{% else %}#ff3b30{% endif %}{% endblock %}
+
 {% block content %}
-<section class="border-b border-line bg-gradient-to-b from-surface-2 to-surface">
-  <div class="container-page py-16 sm:py-24">
-    <p class="text-sm font-semibold tracking-widest text-f1-red uppercase">Formula 1, made simple</p>
-    <h1 class="mt-3 max-w-3xl font-display text-4xl font-bold sm:text-6xl">Results, standings and learning in one place.</h1>
-    <p class="mt-4 max-w-2xl text-muted">Follow every race weekend, and if you are new to F1, learn what it all means.</p>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <a class="btn btn-primary" href="{% url 'racing:race_list' %}">Race calendar</a>
-      <a class="btn btn-ghost" href="{% url 'racing:standings' %}">Standings</a>
+
+<section class="relative overflow-hidden">
+  {% if hero_race %}
+  <span class="pointer-events-none absolute -top-6 -left-4 font-display text-[22rem] leading-none font-extrabold text-white/[0.04] select-none" aria-hidden="true">{{ hero_race.round }}</span>
+  {% endif %}
+
+  <div class="container-page relative grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1.15fr_0.85fr]">
+    <div>
+      {% if hero_race %}
+        <span class="inline-flex items-center gap-2 rounded-full border border-line bg-white/5 px-3.5 py-1.5 text-sm text-muted">
+          <span class="h-2 w-2 rounded-full bg-f1-red shadow-[0_0_10px_var(--color-f1-red)]"></span>
+          {% if hero_is_next %}Next race, round {{ hero_race.round }}{% else %}Latest race, round {{ hero_race.round }}{% endif %}
+        </span>
+        <h1 class="mt-5 text-5xl leading-[1.02] font-extrabold sm:text-7xl">{{ hero_race.name }}</h1>
+        <p class="mt-4 text-lg text-muted">{{ hero_race.circuit.name }}, {{ hero_race.circuit.country }}</p>
+
+        {% if hero_is_next %}
+        <div id="home-countdown" class="mt-8 flex gap-3" data-start="{{ next_start_iso }}">
+          <div class="glass min-w-20 px-4 py-3 text-center">
+            <span data-unit="d" class="block font-display text-3xl font-bold tabular-nums">-</span>
+            <span class="text-sm text-muted">days</span>
+          </div>
+          <div class="glass min-w-20 px-4 py-3 text-center">
+            <span data-unit="h" class="block font-display text-3xl font-bold tabular-nums">-</span>
+            <span class="text-sm text-muted">hours</span>
+          </div>
+          <div class="glass min-w-20 px-4 py-3 text-center">
+            <span data-unit="m" class="block font-display text-3xl font-bold tabular-nums">-</span>
+            <span class="text-sm text-muted">minutes</span>
+          </div>
+        </div>
+        <p class="mt-3 text-sm text-muted" id="home-local-time" data-start="{{ next_start_iso }}">{{ hero_race.date|date:"j F Y" }}</p>
+        {% endif %}
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a class="btn btn-primary" href="{% url 'racing:race_detail' season=hero_race.season slug=hero_race.slug %}">Race weekend</a>
+          <a class="btn btn-ghost" href="{% url 'racing:race_list' %}">Full calendar</a>
+        </div>
+      {% else %}
+        <h1 class="text-5xl leading-[1.02] font-extrabold sm:text-7xl">Formula 1, made simple</h1>
+        <p class="mt-4 text-lg text-muted">Race data appears here after the first sync.</p>
+      {% endif %}
     </div>
+
+    {% if latest_race %}
+    <div class="glass p-6 sm:p-7">
+      <p class="text-sm text-muted">Last race</p>
+      <h2 class="mt-1 font-display text-2xl font-bold">{{ latest_race.name }}</h2>
+      <p class="text-sm text-muted">{{ latest_race.date|date:"j F Y" }}</p>
+      <ol class="mt-5 space-y-2">
+        {% for r in podium %}
+        <li class="flex items-center gap-4 overflow-hidden rounded-xl border border-line px-4 py-3" style="background: linear-gradient(90deg, color-mix(in srgb, {{ r.color }} 26%, transparent), rgb(255 255 255 / 0.03) 70%)">
+          <span class="w-8 font-display text-4xl leading-none font-bold tabular-nums" style="color: {{ r.color }}">{{ r.position }}</span>
+          <div class="min-w-0">
+            <p class="truncate font-display text-lg leading-tight font-bold">{{ r.driver.first_name }} {{ r.driver.last_name }}</p>
+            <p class="truncate text-sm text-muted">{{ r.team.name }}</p>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      <a class="mt-5 inline-block text-sm text-muted underline underline-offset-4 hover:text-white" href="{% url 'racing:race_detail' season=latest_race.season slug=latest_race.slug %}">Full result</a>
+    </div>
+    {% endif %}
   </div>
 </section>
 
-{% if latest_race %}
-<section class="container-page py-12">
-  <h2 class="font-display text-2xl font-bold">{{ latest_race.name }} {{ latest_race.season }}</h2>
-  <p class="mt-1 text-sm text-muted">{{ latest_race.circuit.name }}, {{ latest_race.date }}</p>
-  <div class="mt-4 overflow-x-auto rounded-xl border border-line bg-surface-2">
-    <table class="table-base">
-      <thead>
-        <tr>
-          <th>Pos</th>
-          <th>Driver</th>
-          <th>Team</th>
-          <th>Points</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for r in latest_results %}
-        <tr>
-          <td>{{ r.position }}</td>
-          <td class="font-medium">{{ r.driver.full_name }}</td>
-          <td>
-            <span class="mr-2 inline-block h-3 w-1 rounded-sm" style="background: {{ r.team.color }}"></span>{{ r.team.name }}
-          </td>
-          <td>{{ r.points }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+{% if driver_rows %}
+<section class="container-page">
+  <div class="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
+    <div>
+      <div class="flex items-end justify-between gap-4">
+        <h2 class="font-display text-2xl font-bold">Driver standings</h2>
+        <a class="text-sm text-muted hover:text-white" href="{% url 'racing:standings' %}?type=drivers&season={{ standings_season }}">Full table</a>
+      </div>
+      <div class="mt-5">
+        {% include "partials/_mini_standings.html" with rows=driver_rows %}
+      </div>
+    </div>
+    <div>
+      <div class="flex items-end justify-between gap-4">
+        <h2 class="font-display text-2xl font-bold">Constructors</h2>
+        <a class="text-sm text-muted hover:text-white" href="{% url 'racing:standings' %}?type=constructors&season={{ standings_season }}">Full table</a>
+      </div>
+      <div class="mt-5">
+        {% include "partials/_mini_standings.html" with rows=constructor_rows %}
+      </div>
+    </div>
   </div>
 </section>
 {% endif %}
 
-<section class="container-page pb-12">
-  <h2 class="font-display text-2xl font-bold">Teams</h2>
-  <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<section class="container-page mt-20">
+  <div class="glass grid gap-8 p-8 sm:p-10 lg:grid-cols-[0.8fr_1.2fr]">
+    <div>
+      <h2 class="text-3xl font-extrabold sm:text-4xl">New to Formula 1?</h2>
+      <p class="mt-3 text-muted">Short lessons that explain what you are watching, from tyres to points.</p>
+      <a class="btn btn-ghost mt-6" href="#">Start learning</a>
+    </div>
+    <ol class="divide-y divide-line">
+      <li class="flex gap-5 py-4 first:pt-0 last:pb-0">
+        <span class="font-display text-3xl font-bold text-white/25 tabular-nums">01</span>
+        <div>
+          <p class="font-display text-lg font-bold">How a race weekend works</p>
+          <p class="text-sm text-muted">Practice, qualifying and the race, in five minutes.</p>
+        </div>
+      </li>
+      <li class="flex gap-5 py-4 first:pt-0 last:pb-0">
+        <span class="font-display text-3xl font-bold text-white/25 tabular-nums">02</span>
+        <div>
+          <p class="font-display text-lg font-bold">How points decide the championship</p>
+          <p class="text-sm text-muted">Who scores what, and why sprints matter.</p>
+        </div>
+      </li>
+      <li class="flex gap-5 py-4 first:pt-0 last:pb-0">
+        <span class="font-display text-3xl font-bold text-white/25 tabular-nums">03</span>
+        <div>
+          <p class="font-display text-lg font-bold">Tyres, pit stops and strategy</p>
+          <p class="text-sm text-muted">Why the fastest car does not always win.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+{% if teams %}
+<section class="container-page mt-20 pb-8">
+  <h2 class="font-display text-2xl font-bold">Teams on the grid</h2>
+  <div class="mt-5 flex flex-wrap gap-2">
     {% for team in teams %}
-      {% include "partials/_card.html" with title=team.name subtitle=team.nationality accent=team.color %}
+    <a class="inline-flex items-center gap-2.5 rounded-full border border-line bg-white/5 px-4 py-2 text-sm transition-colors hover:bg-white/10" href="#">
+      <span class="h-2.5 w-2.5 rounded-full" style="background: {{ team.color }}; box-shadow: 0 0 12px {{ team.color }}"></span>
+      {{ team.name }}
+    </a>
     {% endfor %}
   </div>
 </section>
+{% endif %}
+
+<script>
+  (function () {
+    var box = document.getElementById("home-countdown");
+    if (!box) return;
+    var start = new Date(box.dataset.start);
+    var local = document.getElementById("home-local-time");
+    if (local && !isNaN(start)) {
+      local.textContent = start.toLocaleString(undefined, {
+        weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"
+      });
+    }
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function tick() {
+      var s = Math.max(0, Math.floor((start - Date.now()) / 1000));
+      box.querySelector('[data-unit="d"]').textContent = Math.floor(s / 86400);
+      box.querySelector('[data-unit="h"]').textContent = pad(Math.floor((s % 86400) / 3600));
+      box.querySelector('[data-unit="m"]').textContent = pad(Math.floor((s % 3600) / 60));
+    }
+    tick();
+    setInterval(tick, 15000);
+  })();
+</script>
+
 {% endblock %}

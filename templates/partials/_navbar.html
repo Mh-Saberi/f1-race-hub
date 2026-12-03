@@ -1,10 +1,10 @@
-<header class="sticky top-0 z-40 border-b border-line bg-surface/80 backdrop-blur">
-  <nav class="container-page flex flex-col gap-2 py-3 md:h-16 md:flex-row md:items-center md:justify-between md:py-0" aria-label="Main">
-    <a href="/" class="flex items-center gap-2 font-display text-xl font-bold tracking-wide">
-      <span class="inline-block h-5 w-1.5 -skew-x-12 bg-f1-red"></span>
+<header class="sticky top-0 z-40 px-3 pt-3 sm:px-4">
+  <nav class="glass mx-auto flex max-w-6xl flex-col gap-1.5 px-4 py-2.5 md:h-14 md:flex-row md:items-center md:justify-between md:py-0" aria-label="Main">
+    <a href="/" class="flex items-center gap-2 font-display text-base font-semibold tracking-tight">
+      <span class="inline-block h-4 w-1.5 -skew-x-12 rounded-sm bg-gradient-to-b from-[#ff7a6e] to-[#e10600]"></span>
       F1 Race Hub
     </a>
-    <ul class="-mx-1 flex gap-1 overflow-x-auto">
+    <ul class="no-scrollbar -mx-1 flex gap-0.5 overflow-x-auto overflow-y-hidden md:overflow-visible">
       <li><a class="nav-link" href="{% url 'racing:race_list' %}">Races</a></li>
       <li><a class="nav-link" href="#">Drivers</a></li>
       <li><a class="nav-link" href="#">Teams</a></li>
