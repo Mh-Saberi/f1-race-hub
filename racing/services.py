@@ -167,6 +167,8 @@ def upsert_result(race, row):
             "points": Decimal(row.get("points", "0")),
             "laps": int(row.get("laps", 0)),
             "fastest_lap": row.get("FastestLap", {}).get("rank") == "1",
+            "finish_time": row.get("Time", {}).get("time", ""),
+            "fastest_lap_time": row.get("FastestLap", {}).get("Time", {}).get("time", ""),
             "status": _map_status(row.get("status")),
         },
     )

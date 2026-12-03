@@ -143,6 +143,8 @@ class RaceResult(models.Model):
     points = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     laps = models.PositiveSmallIntegerField(null=True, blank=True)
     fastest_lap = models.BooleanField(default=False)
+    finish_time = models.CharField(max_length=20, blank=True)
+    fastest_lap_time = models.CharField(max_length=12, blank=True)    
     status = models.CharField(max_length=100, blank=True)
     sprint_points = models.DecimalField(max_digits=5, decimal_places=2, default=0)    
 
