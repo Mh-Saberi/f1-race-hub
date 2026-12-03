@@ -42,10 +42,12 @@
     {% if races %}
     <ol class="mt-8 space-y-1">
       {% for race in races %}
-      <li class="cal-row cal-grid"{% if race == next_race %} data-next{% endif %}{% if race.winner and race.winner.team %} style="--stripe: {{ race.winner.team.color }}"{% endif %}>
+      <li class="cal-row cal-grid relative hover:bg-surface-3"{% if race == next_race %} data-next{% endif %}{% if race.winner and race.winner.team %} style="--stripe: {{ race.winner.team.color }}"{% endif %}>
         <span class="pos-badge">{{ race.round }}</span>
         <div class="min-w-0 py-3">
-          <p class="truncate font-display text-xl leading-tight font-bold">{{ race.name }}</p>
+          <p class="truncate font-display text-xl leading-tight font-bold">
+            <a class="after:absolute after:inset-0" href="{% url 'racing:race_detail' season=race.season slug=race.slug %}">{{ race.name }}</a>
+          </p>
           <p class="truncate text-sm text-muted">{{ race.circuit.name }}, {{ race.circuit.country }}</p>
         </div>
         <div class="hidden text-sm sm:block">

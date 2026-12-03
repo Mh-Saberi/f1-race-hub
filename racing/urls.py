@@ -7,4 +7,5 @@ app_name = "racing"
 urlpatterns = [
     path("standings/", views.standings, name="standings"),
     path("races/", views.race_list, name="race_list"),
+    path("races/<int:season>/<slug:slug>/", views.race_detail, name="race_detail"),
 ]

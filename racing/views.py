@@ -1,9 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from .models import Race, RaceResult, RaceSession
-from .standings import constructor_standings, driver_standings
+from .standings import constructor_standings, driver_standings, FALLBACK_COLOR, _text_on
 from datetime import datetime, time, timezone as dt_timezone
 from django.db.models import Prefetch
 from django.utils import timezone
+
 
 
 def standings(request):
@@ -101,5 +102,40 @@ def race_list(request):
             "races": races,
             "next_race": next_race,
             "next_start_iso": next_start_iso,
+        },
+    )
+    
+    
+def race_detail(request, season, slug):
+    race = get_object_or_404(
+        Race.objects.select_related("circuit"), season=season, slug=slug
+    )
+    results = list(race.results.select_related("driver", "team").order_by("position"))
+
+    classified = (RaceResult.ResultStatus.FINISHED, RaceResult.ResultStatus.LAPPED)
+    for result in results:
+        color = result.team.color if result.team else FALLBACK_COLOR
+        result.color = color
+        result.text_color = _text_on(color)
+        has_delta = result.grid and result.position and result.status in classified
+        result.delta = result.grid - result.position if has_delta else None
+
+    previous_race = (
+        Race.objects.filter(season=race.season, round__lt=race.round).order_by("-round").first()
+    )
+    next_race = (
+        Race.objects.filter(season=race.season, round__gt=race.round).order_by("round").first()
+    )
+
+    return render(
+        request,
+        "racing/race_detail.html",
+        {
+            "race": race,
+            "results": results,
+            "podium": results[:3],
+            "sessions": race.sessions.all(),
+            "previous_race": previous_race,
+            "next_race": next_race,
         },
     )

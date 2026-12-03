@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}{{ race.name }} {{ race.season }} | F1 Race Hub{% endblock %}
+
+{% block content %}
+<div class="container-page py-10 sm:py-14">
+
+  <a class="text-sm text-muted hover:text-white" href="{% url 'racing:race_list' %}?season={{ race.season }}">Back to {{ race.season }} calendar</a>
+
+  <header class="mt-6">
+    <p class="text-sm text-muted">Round {{ race.round }} of the {{ race.season }} season</p>
+    <h1 class="mt-1 font-display text-4xl font-bold italic sm:text-6xl">{{ race.name }}</h1>
+    <p class="mt-2 text-muted">{{ race.circuit.name }}, {{ race.circuit.locality }}, {{ race.circuit.country }}. {{ race.date|date:"j F Y" }}.</p>
+  </header>
+
+  {% if podium %}
+  <section class="mt-10" aria-label="Podium">
+    <div class="grid grid-cols-3 items-end gap-2 sm:gap-3">
+      {% for r in podium %}
+      <div class="podium-step {% if forloop.counter == 1 %}order-2{% elif forloop.counter == 2 %}order-1{% else %}order-3{% endif %}"
+           data-place="{{ forloop.counter }}"
+           style="--team: {{ r.color }}; --team-text: {{ r.text_color }}">
+        <p class="font-display text-5xl leading-none font-bold italic sm:text-7xl">{{ r.position }}</p>
+        <p class="mt-3 truncate font-display text-lg leading-tight font-bold sm:text-2xl">{{ r.driver.last_name }}</p>
+        <p class="truncate text-xs opacity-80 sm:text-sm">{{ r.driver.first_name }}</p>
+        <p class="mt-1 truncate text-xs opacity-80 sm:text-sm">{{ r.team.name }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
+
+    <section aria-label="Race result">
+      <h2 class="font-display text-2xl font-bold">Race result</h2>
+
+      {% if results %}
+      <div class="res-grid mt-4 hidden border-l-4 border-transparent pr-4 pb-2 text-sm text-muted sm:grid" aria-hidden="true">
+        <span></span>
+        <span>Driver</span>
+        <span class="text-right">Grid</span>
+        <span class="text-right">+/-</span>
+        <span class="text-right">Time</span>
+        <span class="text-right">Points</span>
+      </div>
+
+      <ol class="mt-2 space-y-1 sm:mt-0">
+        {% for r in results %}
+        <li class="cal-row res-grid min-h-14" style="--stripe: {{ r.color }}">
+          <span class="pos-badge">{{ r.position_text|default:r.position }}</span>
+          <div class="min-w-0 py-2">
+            <p class="truncate font-display text-lg leading-tight font-bold">
+              <span class="font-medium text-muted">{{ r.driver.first_name }}</span> {{ r.driver.last_name }}
+            </p>
+            <p class="truncate text-sm text-muted">{{ r.team.name }}{% if r.fastest_lap and r.fastest_lap_time %}, fastest lap <span class="text-purple-400">{{ r.fastest_lap_time }}</span>{% endif %}</p>
+          </div>
+          <span class="hidden text-right text-sm text-muted tabular-nums sm:block">{% if r.grid %}{{ r.grid }}{% else %}Pit{% endif %}</span>
+          <span class="hidden text-right text-sm tabular-nums sm:block {% if r.delta and r.delta > 0 %}text-emerald-400{% elif r.delta and r.delta < 0 %}text-rose-400{% else %}text-muted{% endif %}">{% if r.delta is None %}-{% elif r.delta > 0 %}+{{ r.delta }}{% elif r.delta < 0 %}{{ r.delta }}{% else %}0{% endif %}</span>
+          <span class="hidden text-right text-sm tabular-nums sm:block">{% if r.finish_time %}{{ r.finish_time }}{% else %}{{ r.get_status_display }}{% endif %}</span>
+          <span class="text-right font-display text-xl font-bold tabular-nums">{{ r.points|floatformat:"-1" }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <div class="mt-4 rounded-xl border border-dashed border-line p-10 text-center">
+        <p class="font-display text-2xl font-bold">No result yet</p>
+        <p class="mt-2 text-muted">The result appears here after the race.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <aside class="space-y-10">
+      <section aria-label="Weekend schedule">
+        <h2 class="font-display text-2xl font-bold">Weekend schedule</h2>
+        {% if sessions %}
+        <ul class="mt-4 divide-y divide-line rounded-xl border border-line bg-surface-2">
+          {% for s in sessions %}
+          <li class="flex items-center justify-between gap-4 px-4 py-3">
+            <span class="font-medium">{{ s.get_session_type_display }}</span>
+            {% if s.start_time %}
+              <time class="text-right text-sm text-muted" datetime="{{ s.start_time|date:'c' }}" data-local="{{ s.start_time|date:'c' }}">{{ s.start_time|date:"D j M, H:i" }} UTC</time>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mt-4 text-muted">The schedule is not available yet.</p>
+        {% endif %}
+      </section>
+
+      <section aria-label="Circuit">
+        <h2 class="font-display text-2xl font-bold">Circuit</h2>
+        <div class="mt-4 rounded-xl border border-line bg-surface-2 p-5">
+          <p class="font-display text-xl font-bold">{{ race.circuit.name }}</p>
+          <p class="text-sm text-muted">{{ race.circuit.locality }}, {{ race.circuit.country }}</p>
+          {% if race.circuit.length_km or race.circuit.turns_count %}
+          <dl class="mt-4 grid grid-cols-2 gap-4">
+            {% if race.circuit.length_km %}
+            <div>
+              <dt class="text-sm text-muted">Length</dt>
+              <dd class="font-display text-2xl font-bold tabular-nums">{{ race.circuit.length_km|floatformat:"-3" }} km</dd>
+            </div>
+            {% endif %}
+            {% if race.circuit.turns_count %}
+            <div>
+              <dt class="text-sm text-muted">Turns</dt>
+              <dd class="font-display text-2xl font-bold tabular-nums">{{ race.circuit.turns_count }}</dd>
+            </div>
+            {% endif %}
+          </dl>
+          {% endif %}
+          {% if race.circuit.latitude and race.circuit.longitude %}
+          <a class="mt-4 inline-block text-sm underline underline-offset-4 hover:text-f1-red"
+             href="https://www.openstreetmap.org/?mlat={{ race.circuit.latitude|stringformat:'.5f' }}&mlon={{ race.circuit.longitude|stringformat:'.5f' }}#map=14/{{ race.circuit.latitude|stringformat:'.5f' }}/{{ race.circuit.longitude|stringformat:'.5f' }}"
+             target="_blank" rel="noopener">View on OpenStreetMap</a>
+          {% endif %}
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <nav class="mt-14 flex justify-between gap-4 border-t border-line pt-6 text-sm" aria-label="Neighbouring races">
+    {% if previous_race %}
+      <a class="text-muted hover:text-white" href="{% url 'racing:race_detail' season=previous_race.season slug=previous_race.slug %}">Previous: {{ previous_race.name }}</a>
+    {% else %}<span></span>{% endif %}
+    {% if next_race %}
+      <a class="text-right text-muted hover:text-white" href="{% url 'racing:race_detail' season=next_race.season slug=next_race.slug %}">Next: {{ next_race.name }}</a>
+    {% endif %}
+  </nav>
+</div>
+
+<script>
+  document.querySelectorAll("time[data-local]").forEach(function (el) {
+    var d = new Date(el.dataset.local);
+    if (isNaN(d)) return;
+    el.textContent = d.toLocaleString(undefined, {
+      weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
+    });
+  });
+</script>
+{% endblock %}
