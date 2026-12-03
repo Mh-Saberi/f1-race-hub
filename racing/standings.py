@@ -1,5 +1,5 @@
 from django.db.models import Count, F, Q, Sum
-
+from django.urls import reverse
 from .models import RaceResult
 
 FALLBACK_COLOR = "#e10600"
@@ -10,6 +10,7 @@ def _aggregates():
         "total_points": Sum(F("points") + F("sprint_points")),
         "wins": Count("id", filter=Q(position=1)),
         "podiums": Count("id", filter=Q(position__lte=3)),
+        "races": Count("id"),        
     }
 
 
@@ -39,7 +40,7 @@ def _finish(rows):
 def driver_standings(season):
     results = RaceResult.objects.filter(race__season=season)
     rows = list(
-        results.values("driver_id", "driver__first_name", "driver__last_name")
+        results.values("driver_id", "driver__first_name", "driver__last_name", "driver__slug")
         .annotate(**_aggregates())
         .order_by("-total_points", "-wins", "-podiums", "driver__last_name")
     )
@@ -60,6 +61,7 @@ def driver_standings(season):
             title=row["driver__last_name"],
             subtitle=name,
             color=color,
+            url=reverse("racing:driver_detail", kwargs={"slug": row["driver__slug"]}),
         )
     return _finish(rows)
 
@@ -80,3 +82,21 @@ def constructor_standings(season):
             color=row["team__color"],
         )
     return _finish(rows)
+
+
+def driver_career(driver):
+    """One standings row per season the driver took part in, newest first."""
+    seasons = (
+        RaceResult.objects.filter(driver=driver)
+        .values_list("race__season", flat=True)
+        .distinct()
+        .order_by("-race__season")
+    )
+    rows = []
+    for season in seasons:
+        for row in driver_standings(season):
+            if row["driver_id"] == driver.id:
+                row["season"] = season
+                rows.append(row)
+                break
+    return rows

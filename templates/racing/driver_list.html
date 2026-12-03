@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Drivers | F1 Race Hub{% endblock %}
+
+{% block content %}
+<div class="container-page py-12 sm:py-20">
+  <div id="driver-panel" hx-boost="true" hx-target="#driver-panel" hx-select="#driver-panel" hx-swap="outerHTML show:none">
+
+    <header class="flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <h1 class="text-4xl font-extrabold sm:text-6xl">Drivers</h1>
+        <p class="mt-2 text-muted">
+          {% if show == "current" %}{{ drivers|length }} drivers on the {{ latest_season|default:"current" }} grid.{% else %}{{ drivers|length }} drivers with results on this site.{% endif %}
+        </p>
+      </div>
+      <nav class="seg-group" aria-label="Driver list">
+        <a class="seg" href="?show=current"{% if show == "current" %} aria-current="page"{% endif %}>Current grid</a>
+        <a class="seg" href="?show=all"{% if show == "all" %} aria-current="page"{% endif %}>All drivers</a>
+      </nav>
+    </header>
+
+    {% if drivers %}
+    <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {% for d in drivers %}
+      <li>
+        <a class="driver-card flex flex-col justify-end" href="{% url 'racing:driver_detail' slug=d.slug %}" style="--team: {{ d.color }}">
+          {% if d.number %}<span class="driver-number absolute -top-1 right-3 text-[7.5rem]" aria-hidden="true">{{ d.number }}</span>{% endif %}
+          <span class="relative text-sm text-muted">{{ d.first_name }}</span>
+          <span class="relative font-display text-2xl leading-tight font-extrabold">{{ d.last_name }}</span>
+          {% if d.team %}
+          <span class="relative mt-3 flex items-center gap-2 text-sm text-muted">
+            <span class="h-2 w-2 rounded-full" style="background: {{ d.color }}; box-shadow: 0 0 10px {{ d.color }}"></span>{{ d.team.name }}
+          </span>
+          {% endif %}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="mt-10 rounded-xl border border-dashed border-line p-10 text-center">
+      <p class="font-display text-2xl font-bold">No drivers yet</p>
+      <p class="mt-2 text-muted">Drivers appear here after race data is loaded.</p>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

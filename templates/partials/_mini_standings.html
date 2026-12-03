@@ -1,10 +1,10 @@
 <ol class="space-y-2">
   {% for row in rows %}
-  <li class="tower-row mini-grid" style="--team: {{ row.color }}; --team-text: {{ row.text_color }}; --pct: {{ row.pct }}%; --i: {{ forloop.counter0 }}">
+  <li class="relative tower-row mini-grid" style="--team: {{ row.color }}; --team-text: {{ row.text_color }}; --pct: {{ row.pct }}%; --i: {{ forloop.counter0 }}">
     <span class="pos-badge"{% if row.position <= 3 %} data-podium{% endif %}>{{ row.position }}</span>
     <div class="min-w-0 py-2">
       <p class="truncate font-display text-lg leading-tight font-bold">
-        {% if row.prefix %}<span class="font-medium text-muted">{{ row.prefix }}</span> {% endif %}{{ row.title }}
+        {% if row.prefix %}<span class="font-medium text-muted">{{ row.prefix }}</span> {% endif %}{% if row.url %}<a class="after:absolute after:inset-0" href="{{ row.url }}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}
       </p>
       {% if row.subtitle %}<p class="truncate text-sm text-muted">{{ row.subtitle }}</p>{% endif %}
     </div>

@@ -141,19 +141,6 @@
     background: linear-gradient(90deg, var(--accent, #ff3b30), transparent);
   }
 
-  .table-base {
-    @apply w-full text-left text-sm;
-  }
-  .table-base thead th {
-    @apply border-b border-line px-4 py-3 text-sm font-medium text-muted;
-  }
-  .table-base tbody td {
-    @apply border-b border-line/60 px-4 py-3;
-  }
-  .table-base tbody tr:hover {
-    @apply bg-white/5;
-  }
-
   .pos-badge {
     align-self: stretch;
     display: grid;
@@ -305,6 +292,45 @@
   .podium-step[data-place="1"] { min-height: 11rem; }
   .podium-step[data-place="2"] { min-height: 9rem; }
   .podium-step[data-place="3"] { min-height: 7.5rem; }
+
+    .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.05);
+    color: #dfe3ee;
+  }
+
+  .driver-number {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(180deg, var(--team), transparent 88%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .driver-card {
+    position: relative;
+    display: block;
+    min-height: 11rem;
+    overflow: hidden;
+    padding: 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1.25rem;
+    background:
+      radial-gradient(16rem 12rem at 100% 0%, color-mix(in srgb, var(--team) 30%, transparent), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .driver-card:hover {
+    transform: translateY(-3px);
+    border-color: rgb(255 255 255 / 0.22);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

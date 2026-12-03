@@ -1,10 +1,18 @@
 from django.shortcuts import render, get_object_or_404
-from .models import Race, RaceResult, RaceSession
+from .models import Driver, Race, RaceResult, RaceSession
 from .standings import constructor_standings, driver_standings, FALLBACK_COLOR, _text_on
 from datetime import datetime, time, timezone as dt_timezone
-from django.db.models import Prefetch
+from django.db.models import Max, Prefetch
+from django.utils import timezone
 from django.utils import timezone
 
+from .standings import (
+    FALLBACK_COLOR,
+    _text_on,
+    constructor_standings,
+    driver_career,
+    driver_standings,
+)
 
 
 def standings(request):
@@ -137,5 +145,71 @@ def race_detail(request, season, slug):
             "sessions": race.sessions.all(),
             "previous_race": previous_race,
             "next_race": next_race,
+        },
+    )
+    
+    
+def driver_list(request):
+    show = "all" if request.GET.get("show") == "all" else "current"
+    drivers = Driver.objects.select_related("team")
+    if show == "current":
+        drivers = drivers.filter(is_active=True).order_by("team__name", "last_name")
+    else:
+        drivers = drivers.order_by("last_name", "first_name")
+
+    drivers = list(drivers)
+    for driver in drivers:
+        driver.color = driver.team.color if driver.team else FALLBACK_COLOR
+
+    latest_season = (
+        Race.objects.filter(results__isnull=False).aggregate(season=Max("season"))["season"]
+    )
+    return render(
+        request,
+        "racing/driver_list.html",
+        {"drivers": drivers, "show": show, "latest_season": latest_season},
+    )
+
+
+def driver_detail(request, slug):
+    driver = get_object_or_404(Driver.objects.select_related("team"), slug=slug)
+    color = driver.team.color if driver.team else FALLBACK_COLOR
+    career = driver_career(driver)
+
+    races = sum(row["races"] for row in career)
+    wins = sum(row["wins"] for row in career)
+    podiums = sum(row["podiums"] for row in career)
+    points = sum(float(row["total_points"]) for row in career)
+    fastest_laps = driver.results.filter(fastest_lap=True).count()
+    stats = [
+        ("Races", races),
+        ("Wins", wins),
+        ("Podiums", podiums),
+        ("Fastest laps", fastest_laps),
+        ("Points", f"{points:g}"),
+    ]
+
+    recent = list(driver.results.select_related("race", "team").order_by("-race__date")[:8])
+    for result in recent:
+        result.color = result.team.color if result.team else FALLBACK_COLOR
+
+    age = None
+    if driver.date_of_birth:
+        today = timezone.localdate()
+        born = driver.date_of_birth
+        age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
+    return render(
+        request,
+        "racing/driver_detail.html",
+        {
+            "driver": driver,
+            "color": color,
+            "age": age,
+            "career": career,
+            "stats": stats,
+            "recent": recent,
+            "first_season": career[-1]["season"] if career else None,
+            "last_season": career[0]["season"] if career else None,
         },
     )

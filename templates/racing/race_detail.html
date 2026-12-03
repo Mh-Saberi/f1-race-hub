@@ -49,11 +49,11 @@
 
       <ol class="mt-2 space-y-2 sm:mt-0">
         {% for r in results %}
-        <li class="cal-row res-grid min-h-14" style="--stripe: {{ r.color }}">
+        <li class="cal-row res-grid relative min-h-14" style="--stripe: {{ r.color }}">
           <span class="pos-badge">{{ r.position_text|default:r.position }}</span>
           <div class="min-w-0 py-2">
             <p class="truncate font-display text-lg leading-tight font-bold">
-              <span class="font-medium text-muted">{{ r.driver.first_name }}</span> {{ r.driver.last_name }}
+              <span class="font-medium text-muted">{{ r.driver.first_name }}</span> <a class="after:absolute after:inset-0" href="{% url 'racing:driver_detail' slug=r.driver.slug %}">{{ r.driver.last_name }}</a>
             </p>
             <p class="truncate text-sm text-muted">{{ r.team.name }}{% if r.fastest_lap and r.fastest_lap_time %}, fastest lap <span class="text-purple-400">{{ r.fastest_lap_time }}</span>{% endif %}</p>
           </div>

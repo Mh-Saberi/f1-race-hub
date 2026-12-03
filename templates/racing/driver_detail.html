@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}{{ driver.full_name }} | F1 Race Hub{% endblock %}
+
+{% block glow %}{{ color }}{% endblock %}
+
+{% block content %}
+<div class="container-page py-12 sm:py-20" style="--team: {{ color }}">
+
+  <a class="text-sm text-muted hover:text-white" href="{% url 'racing:driver_list' %}">Back to drivers</a>
+
+  <header class="relative mt-6">
+    {% if driver.number %}
+    <span class="driver-number pointer-events-none absolute -top-16 right-0 text-[14rem] opacity-70 select-none sm:text-[20rem]" aria-hidden="true">{{ driver.number }}</span>
+    {% endif %}
+    <p class="relative text-lg text-muted">{{ driver.first_name }}</p>
+    <h1 class="relative text-5xl leading-none font-extrabold sm:text-8xl">{{ driver.last_name }}</h1>
+    <div class="relative mt-6 flex flex-wrap items-center gap-2 text-sm">
+      {% if driver.team %}
+      <span class="chip">
+        <span class="h-2 w-2 rounded-full" style="background: {{ color }}; box-shadow: 0 0 10px {{ color }}"></span>{{ driver.team.name }}
+      </span>
+      {% endif %}
+      {% if driver.code %}<span class="chip">{{ driver.code }}</span>{% endif %}
+      {% if driver.nationality %}<span class="chip">{{ driver.nationality }}</span>{% endif %}
+      {% if age %}<span class="chip">{{ age }} years old</span>{% endif %}
+    </div>
+  </header>
+
+  <section class="mt-16" aria-label="Summary">
+    <h2 class="font-display text-2xl font-bold">Summary</h2>
+    {% if first_season %}
+      <p class="mt-1 text-sm text-muted">Seasons {{ first_season }} to {{ last_season }}, the ones loaded on this site.</p>
+    {% endif %}
+    <dl class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+      {% for label, value in stats %}
+      <div class="glass p-5">
+        <dt class="text-sm text-muted">{{ label }}</dt>
+        <dd class="mt-1 font-display text-4xl font-extrabold tabular-nums">{{ value }}</dd>
+      </div>
+      {% endfor %}
+    </dl>
+  </section>
+
+  {% if career %}
+  <section class="mt-16" aria-label="Seasons">
+    <h2 class="font-display text-2xl font-bold">Seasons</h2>
+    <p class="mt-1 text-sm text-muted">The number on the left is the championship position.</p>
+
+    <div class="tower-grid mt-5 hidden border-l-4 border-transparent pr-4 pb-2 text-sm text-muted sm:grid" aria-hidden="true">
+      <span></span>
+      <span>Season</span>
+      <span class="text-right">Wins</span>
+      <span class="text-right">Podiums</span>
+      <span class="text-right">Races</span>
+      <span class="text-right">Points</span>
+    </div>
+
+    <ol class="space-y-2">
+      {% for row in career %}
+      <li class="relative tower-row tower-grid" style="--team: {{ row.color }}; --team-text: {{ row.text_color }}; --pct: {{ row.pct }}%; --i: {{ forloop.counter0 }}">
+        <span class="pos-badge"{% if row.position <= 3 %} data-podium{% endif %}>{{ row.position }}</span>
+        <div class="min-w-0 py-2">
+          <p class="font-display text-lg leading-tight font-bold">{{ row.season }}</p>
+          <p class="truncate text-sm text-muted">{{ row.subtitle }}</p>
+        </div>
+        <span class="hidden text-right tabular-nums sm:block">{{ row.wins }}</span>
+        <span class="hidden text-right tabular-nums sm:block">{{ row.podiums }}</span>
+        <span class="hidden text-right tabular-nums sm:block">{{ row.races }}</span>
+        <span class="text-right font-display text-xl font-bold tabular-nums">{{ row.total_points|floatformat:"-1" }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if recent %}
+  <section class="mt-16" aria-label="Recent results">
+    <h2 class="font-display text-2xl font-bold">Recent results</h2>
+    <ol class="mt-5 space-y-2">
+      {% for r in recent %}
+      <li class="cal-row cal-grid relative" style="--stripe: {{ r.color }}">
+        <span class="pos-badge">{{ r.position_text|default:r.position }}</span>
+        <div class="min-w-0 py-3">
+          <p class="truncate font-display text-lg leading-tight font-bold">
+            <a class="after:absolute after:inset-0" href="{% url 'racing:race_detail' season=r.race.season slug=r.race.slug %}">{{ r.race.name }}</a>
+          </p>
+          <p class="truncate text-sm text-muted">{{ r.race.season }}, {{ r.team.name }}</p>
+        </div>
+        <div class="hidden text-sm sm:block">
+          <p>Grid {{ r.grid|default:"Pit" }}</p>
+          <p class="text-muted">{{ r.get_status_display }}</p>
+        </div>
+        <span class="text-right font-display text-xl font-bold tabular-nums">{{ r.points|floatformat:"-1" }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}
