@@ -1,27 +1,28 @@
 from django.contrib import admin
 from django import forms
 from django.db import models
-from .models import Team, Driver, Circuit, Race, RaceSession, RaceResult
+from .models import Team, Driver, Circuit, Race, RaceSession, RaceResult, SyncLog
 
 
 @admin.register(Team)
 class TeamAdmin(admin.ModelAdmin):
-    list_display = ("name", "nationality", "color")
+    list_display = ("name", "nationality", "color", "is_active")
+    list_filter = ("is_active",)
     search_fields = ("name",)
     prepopulated_fields = {"slug": ("name",)}
 
 
 @admin.register(Driver)
 class DriverAdmin(admin.ModelAdmin):
-    list_display = ("full_name", "code", "number", "team", "nationality")
-    list_filter = ("team", "nationality")
+    list_display = ("full_name", "code", "number", "team", "nationality", "is_active")
+    list_filter = ("is_active", "team", "nationality")
     search_fields = ("first_name", "last_name", "code")
     prepopulated_fields = {"slug": ("first_name", "last_name")}
 
 
 @admin.register(Circuit)
 class CircuitAdmin(admin.ModelAdmin):
-    list_display = ("name", "locality", "country")
+    list_display = ("name", "locality", "country", "length_km", "turns_count")
     list_filter = ("country",)
     search_fields = ("name", "locality", "country")
     prepopulated_fields = {"slug": ("name",)}
@@ -60,3 +61,9 @@ class RaceResultAdmin(admin.ModelAdmin):
     list_filter = ("race__season", "team")
     search_fields = ("driver__first_name", "driver__last_name", "race__name")
     autocomplete_fields = ("race", "driver", "team")
+    
+@admin.register(SyncLog)
+class SyncLogAdmin(admin.ModelAdmin):
+    list_display = ("started_at", "sync_type", "status", "items_updated")
+    list_filter = ("status",)
+    readonly_fields = ("sync_type", "status", "items_updated", "summary", "started_at", "finished_at")

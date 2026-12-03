@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 
+
+from django.db.models import Max
 from django.db import transaction
 from django.utils.text import slugify
 
@@ -35,6 +37,12 @@ TEAM_COLORS = {
 def _slug(external_id):
     return external_id.replace("_", "-")
 
+def _to_float(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
 
 def _parse_start(info):
     if not info or not info.get("date"):
@@ -66,6 +74,8 @@ def upsert_circuit(data):
         "name": data["circuitName"],
         "locality": location.get("locality", ""),
         "country": location.get("country", ""),
+        "latitude": _to_float(location.get("lat")),
+        "longitude": _to_float(location.get("long")),
     }
     circuit, _ = Circuit.objects.update_or_create(
         jolpica_id=data["circuitId"],
@@ -177,10 +187,22 @@ def refresh_driver_teams(driver_ids):
             driver.save(update_fields=["team"])
 
 
+def refresh_active_flags():
+    """Mark teams and drivers that have results in the latest season as active."""
+    latest = Race.objects.filter(results__isnull=False).aggregate(season=Max("season"))["season"]
+    if latest is None:
+        return
+    Team.objects.update(is_active=False)
+    Driver.objects.update(is_active=False)
+    Team.objects.filter(results__race__season=latest).update(is_active=True)
+    Driver.objects.filter(results__race__season=latest).update(is_active=True)
+    
+    
 def sync_season(season="current"):
     # Fetch everything first: if the API fails, nothing is written.
     races_data = jolpica.fetch_races(season)
     results_data = jolpica.fetch_results(season)
+    sprints_data = jolpica.fetch_sprints(season)
 
     with transaction.atomic():
         races = {}
@@ -198,6 +220,15 @@ def sync_season(season="current"):
                 result = upsert_result(race, row)
                 driver_ids.add(result.driver_id)
                 result_count += 1
+
+        for race_data in sprints_data:
+            race = races.get((int(race_data["season"]), int(race_data["round"])))
+            if race is None:
+                continue
+            for row in race_data.get("SprintResults", []):
+                RaceResult.objects.filter(
+                    race=race, driver__jolpica_id=row["Driver"]["driverId"]
+                ).update(sprint_points=Decimal(row.get("points", "0")))
 
         refresh_driver_teams(driver_ids)
 

@@ -46,3 +46,6 @@ def fetch_races(season="current"):
 
 def fetch_results(season="current"):
     return _get_all(f"{season}/results", "RaceTable", "Races")
+
+def fetch_sprints(season="current"):
+    return _get_all(f"{season}/sprint", "RaceTable", "Races")

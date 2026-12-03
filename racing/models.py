@@ -9,6 +9,7 @@ class Team(models.Model):
     color = models.CharField(max_length=7, default="#e10600", help_text="Hex color, e.g. #e10600")
     car_model = models.FileField(upload_to="car_models/", blank=True)
     jolpica_id = models.CharField(max_length=50, unique=True, null=True, blank=True)
+    is_active = models.BooleanField(default=False)    
 
     class Meta:
         ordering = ["name"]
@@ -33,6 +34,7 @@ class Driver(models.Model):
     photo = models.ImageField(upload_to="drivers/", blank=True)
     team = models.ForeignKey(Team, null=True, blank=True, on_delete=models.SET_NULL, related_name="drivers")
     jolpica_id = models.CharField(max_length=50, unique=True, null=True, blank=True)
+    is_active = models.BooleanField(default=False)    
 
     class Meta:
         ordering = ["last_name", "first_name"]
@@ -55,6 +57,10 @@ class Circuit(models.Model):
     slug = models.SlugField(unique=True, blank=True)
     locality = models.CharField(max_length=100, blank=True)
     country = models.CharField(max_length=100, blank=True)
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+    length_km = models.DecimalField(max_digits=5, decimal_places=3, null=True, blank=True)
+    turns_count = models.PositiveSmallIntegerField(null=True, blank=True)    
     jolpica_id = models.CharField(max_length=50, unique=True, null=True, blank=True)
 
     class Meta:
@@ -138,6 +144,7 @@ class RaceResult(models.Model):
     laps = models.PositiveSmallIntegerField(null=True, blank=True)
     fastest_lap = models.BooleanField(default=False)
     status = models.CharField(max_length=100, blank=True)
+    sprint_points = models.DecimalField(max_digits=5, decimal_places=2, default=0)    
 
     class Meta:
         ordering = ["race", "position"]
@@ -147,3 +154,22 @@ class RaceResult(models.Model):
 
     def __str__(self):
         return f"{self.race} - {self.driver} (P{self.position})"
+    
+    
+class SyncLog(models.Model):
+    class Status(models.TextChoices):
+        SUCCESS = "success", "Success"
+        FAILED = "failed", "Failed"
+
+    sync_type = models.CharField(max_length=30, default="jolpica")
+    status = models.CharField(max_length=10, choices=Status.choices)
+    items_updated = models.PositiveIntegerField(default=0)
+    summary = models.TextField(blank=True)
+    started_at = models.DateTimeField()
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"{self.sync_type} {self.status} at {self.started_at:%Y-%m-%d %H:%M}"
