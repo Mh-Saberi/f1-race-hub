@@ -71,3 +71,87 @@
     scroll-behavior: auto !important;
   }
 }
+
+@property --fill {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@keyframes tower-fill {
+  from { --fill: 0%; }
+  to { --fill: var(--pct); }
+}
+
+@layer components {
+  .tower-grid {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) 4.5rem;
+    column-gap: 0.75rem;
+    align-items: center;
+  }
+  @media (min-width: 40rem) {
+    .tower-grid {
+      grid-template-columns: 3rem minmax(0, 1fr) 3.5rem 4rem 4rem 5rem;
+    }
+  }
+
+  .tower-row {
+    --fill: var(--pct, 0%);
+    min-height: 3.5rem;
+    padding-right: 1rem;
+    border-left: 4px solid var(--team);
+    border-radius: 0 0.5rem 0.5rem 0;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--team) 22%, var(--color-surface-2)) var(--fill),
+      var(--color-surface-2) var(--fill)
+    );
+    animation: tower-fill 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+
+  .pos-badge {
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    background: var(--color-surface-3);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-style: italic;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  }
+  .pos-badge[data-podium] {
+    background: var(--team);
+    color: var(--team-text);
+  }
+
+  .seg {
+    padding: 0.5rem 1.5rem;
+    background: var(--color-surface-2);
+    color: var(--color-muted);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    transition: color 0.15s;
+  }
+  .seg:hover {
+    color: white;
+  }
+  .seg[aria-current="page"] {
+    background: var(--color-f1-red);
+    color: white;
+  }
+  .seg:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .pill {
+    @apply rounded-full border border-line px-3 py-1 text-sm text-muted transition-colors hover:text-white;
+  }
+  .pill[aria-current="page"] {
+    @apply border-white/60 text-white;
+  }
+}

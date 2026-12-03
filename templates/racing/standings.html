@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{% if kind == "drivers" %}Driver{% else %}Constructor{% endif %} standings {{ season }} | F1 Race Hub{% endblock %}
+
+{% block content %}
+<div class="container-page py-10 sm:py-14">
+  <div id="standings-panel" hx-boost="true" hx-target="#standings-panel" hx-select="#standings-panel" hx-swap="outerHTML show:none">
+
+    <header class="flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <h1 class="font-display text-4xl font-bold italic sm:text-6xl">
+          {% if kind == "drivers" %}Driver standings{% else %}Constructor standings{% endif %}
+        </h1>
+        {% if season %}
+          <p class="mt-2 text-muted">{{ season }} season after {{ rounds_done }} race{{ rounds_done|pluralize }}. Race and sprint points.</p>
+        {% endif %}
+      </div>
+      {% if seasons %}
+      <nav class="flex gap-1" aria-label="Standings type">
+        <a class="seg" href="?type=drivers&season={{ season }}"{% if kind == "drivers" %} aria-current="page"{% endif %}>Drivers</a>
+        <a class="seg" href="?type=constructors&season={{ season }}"{% if kind == "constructors" %} aria-current="page"{% endif %}>Constructors</a>
+      </nav>
+      {% endif %}
+    </header>
+
+    {% if seasons %}
+    <nav class="mt-6 flex gap-2 overflow-x-auto pb-1" aria-label="Season">
+      {% for s in seasons %}
+        <a class="pill" href="?type={{ kind }}&season={{ s }}"{% if s == season %} aria-current="page"{% endif %}>{{ s }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% if rows %}
+    <div class="mt-8">
+      <div class="tower-grid hidden border-l-4 border-transparent pr-4 pb-2 text-sm text-muted sm:grid" aria-hidden="true">
+        <span></span>
+        <span>{% if kind == "drivers" %}Driver{% else %}Team{% endif %}</span>
+        <span class="text-right">Wins</span>
+        <span class="text-right">Podiums</span>
+        <span class="text-right">Gap</span>
+        <span class="text-right">Points</span>
+      </div>
+
+      <ol class="space-y-1">
+        {% for row in rows %}
+        <li class="tower-row tower-grid" style="--team: {{ row.color }}; --team-text: {{ row.text_color }}; --pct: {{ row.pct }}%; --i: {{ forloop.counter0 }}">
+          <span class="pos-badge"{% if row.position <= 3 %} data-podium{% endif %}>{{ row.position }}</span>
+          <div class="min-w-0 py-2">
+            <p class="truncate font-display text-xl leading-tight font-bold">
+              {% if row.prefix %}<span class="font-medium text-muted">{{ row.prefix }}</span> {% endif %}{{ row.title }}
+            </p>
+            {% if row.subtitle %}<p class="truncate text-sm text-muted">{{ row.subtitle }}</p>{% endif %}
+          </div>
+          <span class="hidden text-right tabular-nums sm:block">{{ row.wins }}</span>
+          <span class="hidden text-right tabular-nums sm:block">{{ row.podiums }}</span>
+          <span class="hidden text-right text-sm text-muted tabular-nums sm:block">{% if row.gap %}-{{ row.gap|floatformat:"-1" }}{% else %}-{% endif %}</span>
+          <span class="text-right font-display text-2xl font-bold tabular-nums">{{ row.total_points|floatformat:"-1" }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    {% else %}
+    <div class="mt-10 rounded-xl border border-dashed border-line p-10 text-center">
+      <p class="font-display text-2xl font-bold">No results yet</p>
+      <p class="mt-2 text-muted">Standings appear here after the first race result is loaded.</p>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
