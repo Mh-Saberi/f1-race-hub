@@ -14,7 +14,7 @@ def _aggregates():
     }
 
 
-def _text_on(hex_color):
+def text_on(hex_color):
     """Pick black or white text that stays readable on a team color."""
     value = (hex_color or "").lstrip("#")
     if len(value) != 6:
@@ -33,7 +33,7 @@ def _finish(rows):
         row["position"] = position
         row["gap"] = leader - points
         row["pct"] = round(points / leader * 100) if leader else 0
-        row["text_color"] = _text_on(row["color"])
+        row["text_color"] = text_on(row["color"])
     return rows
 
 

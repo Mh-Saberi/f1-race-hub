@@ -1,13 +1,8 @@
 from django.views.generic import TemplateView
 
 from racing.models import Team
-from racing.queries import get_latest_race, get_next_race, race_start
-from racing.standings import (
-    FALLBACK_COLOR,
-    _text_on,
-    constructor_standings,
-    driver_standings,
-)
+from racing.queries import get_latest_race, get_next_race, race_result_rows, race_start
+from racing.standings import constructor_standings, driver_standings
 
 
 class HomeView(TemplateView):
@@ -25,14 +20,7 @@ class HomeView(TemplateView):
 
         context["latest_race"] = latest_race
         if latest_race:
-            podium = list(
-                latest_race.results.select_related("driver", "team").order_by("position")[:3]
-            )
-            for result in podium:
-                color = result.team.color if result.team else FALLBACK_COLOR
-                result.color = color
-                result.text_color = _text_on(color)
-            context["podium"] = podium
+            context["podium"] = race_result_rows(latest_race)[:3]
             context["standings_season"] = latest_race.season
             context["driver_rows"] = driver_standings(latest_race.season)[:5]
             context["constructor_rows"] = constructor_standings(latest_race.season)[:3]
